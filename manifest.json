@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "File Finder (file:/// enhancer)",
+  "description": "Replace the default file:/// directory view with a Finder-style UI.",
+  "version": "1.0.0",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "file:///*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["file:///*"],
+      "css": [
+        "content/theme.css",
+        "content/header.css",
+        "content/controls.css",
+        "content/file-list.css",
+        "content/responsive.css"
+      ],
+      "js": [
+        "content/storage.js",
+        "content/utils.js",
+        "content/ui-builder.js",
+        "content/search.js",
+        "content/init.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "File Finder"
+  }
+}

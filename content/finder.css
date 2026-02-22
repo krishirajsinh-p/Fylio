@@ -1,0 +1,660 @@
+/* Enhanced macOS Finder-inspired List View
+   Ultra-compact single-row header with retractable search
+*/
+
+:root {
+  /* Color palette for light theme */
+  --bg: #f5f7fa;
+  --panel: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --accent: #007aff;
+  --accent-hover: #0051d5;
+  
+  /* Gradients and shadows */
+  --card: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --header-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+  --accent-glow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+  --gradient-base: linear-gradient(135deg);
+  
+  /* Common transitions */
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+}
+
+/* Dark theme color overrides */
+html[data-theme="dark"] {
+  --bg: #0a0e16;
+  --panel: rgba(30, 41, 59, 0.8);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #4aa3ff;
+  --accent-hover: #6ab5ff;
+  --card: linear-gradient(135deg, #1a2332 0%, #151d2b 100%);
+  --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.6);
+  --header-gradient: linear-gradient(135deg, rgba(26, 35, 50, 0.95) 0%, rgba(21, 29, 43, 0.95) 100%);
+  --accent-glow: 0 0 0 3px rgba(74, 163, 255, 0.2);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Base page styling */
+body {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+/* Main app container with padding and max-width */
+.ff-root {
+  min-height: 100vh;
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: var(--bg);
+}
+
+/* === COMPACT HEADER DESIGN === */
+
+.ff-header {
+  position: relative;
+  background: var(--header-gradient);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border-radius: 1rem;
+  padding: 1rem 1.5rem;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  transition: all var(--transition-normal);
+}
+
+html[data-theme="dark"] .ff-header {
+  border-color: rgba(255, 255, 255, 0.05);
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.6),
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Expand header for search bar */
+.ff-header.expanded {
+  padding-bottom: 1.5rem;
+}
+
+/* Decorative gradient line */
+.ff-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, 
+    transparent 0%, 
+    var(--accent) 30%, 
+    var(--accent) 70%, 
+    transparent 100%);
+  opacity: 0.6;
+}
+
+/* Single row layout */
+.ff-header-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* === Arrow-Shaped Breadcrumbs === */
+
+.ff-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+}
+
+/* Arrow-shaped navigation items */
+.ff-breadcrumb-item {
+  position: relative;
+  background: rgba(0, 122, 255, 0.08);
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0.5rem 1.2rem 0.5rem 0.9rem;
+  font-weight: 500;
+  font-size: 0.88rem;
+  font-family: inherit;
+  transition: all var(--transition-fast);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%);
+  margin-left: -10px;
+  z-index: 1;
+}
+
+.ff-breadcrumb-item:first-child {
+  margin-left: 0;
+  padding-left: 1rem;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+}
+
+.ff-breadcrumb-item:last-child {
+  padding-right: 1rem;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 10px 50%);
+  background: var(--accent);
+  color: white;
+}
+
+/* Single breadcrumb doesn't need arrow shape */
+.ff-breadcrumb-item:first-child:last-child {
+  clip-path: none;
+  border-radius: 0.5rem;
+}
+
+.ff-breadcrumb-item:hover {
+  background: var(--accent);
+  color: white;
+  transform: translateY(-1px);
+  z-index: 2;
+}
+
+html[data-theme="dark"] .ff-breadcrumb-item {
+  background: rgba(74, 163, 255, 0.12);
+}
+
+/* === Controls === */
+
+.ff-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Search button with icon */
+.ff-search-toggle {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  color: var(--text);
+  border-radius: 0.65rem;
+  cursor: pointer;
+  padding: 0.5rem 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-normal);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+html[data-theme="dark"] .ff-search-toggle {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.ff-search-toggle:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 122, 255, 0.3);
+}
+
+/* Highlight active state */
+.ff-search-toggle.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.ff-search-toggle svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+/* Theme toggle switch with slider animation */
+.ff-theme-toggle {
+  position: relative;
+  width: 56px;
+  height: 28px;
+  background: rgba(0, 0, 0, 0.1);
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  padding: 0;
+  overflow: hidden;
+}
+
+html[data-theme="dark"] .ff-theme-toggle {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.ff-theme-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Animated slider knob */
+.ff-theme-toggle-slider {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  background: white;
+  border-radius: 50%;
+  transition: all var(--transition-normal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="dark"] .ff-theme-toggle-slider {
+  left: 30px;
+  background: #1e293b;
+}
+
+/* Sun/moon icons that swap based on theme */
+.ff-theme-toggle-icon {
+  width: 14px;
+  height: 14px;
+  transition: all var(--transition-fast);
+}
+
+.ff-theme-icon-sun {
+  color: #f59e0b;
+}
+
+.ff-theme-icon-moon {
+  color: #4aa3ff;
+}
+
+/* Hide moon in light theme, sun in dark */
+html[data-theme="light"] .ff-theme-icon-moon {
+  display: none;
+}
+
+html[data-theme="dark"] .ff-theme-icon-sun {
+  display: none;
+}
+
+/* Sort controls group: field dropdown + direction button */
+.ff-sort-group {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0.65rem;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+html[data-theme="dark"] .ff-sort-group {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Dropdown for sorting by field (name/type/date) */
+.ff-sort-field {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  padding: 0.5rem 2rem 0.5rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  font-family: inherit;
+  outline: none;
+  background-image: url('data:image/svg+xml;utf8,<svg fill="none" stroke="rgba(100,116,139,0.8)" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 14px;
+  transition: all var(--transition-fast);
+}
+
+html[data-theme="dark"] .ff-sort-field {
+  background-image: url('data:image/svg+xml;utf8,<svg fill="none" stroke="rgba(148,163,184,0.8)" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>');
+}
+
+.ff-sort-field option {
+  background: var(--panel);
+  color: var(--text);
+  padding: 0.5rem;
+}
+
+/* Sort direction toggle button */
+.ff-sort-dir {
+  background: transparent;
+  border: none;
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+  color: var(--text);
+  cursor: pointer;
+  padding: 0.5rem 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+html[data-theme="dark"] .ff-sort-dir {
+  border-left-color: rgba(255, 255, 255, 0.1);
+}
+
+.ff-sort-dir:hover,
+.ff-sort-field:hover {
+  background: rgba(0, 122, 255, 0.1);
+}
+
+.ff-sort-dir svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+/* === Retractable Search Bar === */
+/* Collapsible container that expands when search is active */
+.ff-search-container {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--transition-normal);
+  width: 100%;
+}
+
+.ff-search-container.expanded {
+  grid-template-rows: 1fr;
+  margin-top: 1rem;
+}
+
+.ff-search-wrapper {
+  overflow: hidden;
+}
+
+.ff-search {
+  position: relative;
+  width: 100%;
+}
+
+/* Search input field */
+.ff-search input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0.75rem;
+  padding: 0.65rem 1rem 0.65rem 2.5rem;
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+  transition: all var(--transition-normal);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  font-family: inherit;
+}
+
+html[data-theme="dark"] .ff-search input {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.ff-search input:focus {
+  border-color: var(--accent);
+  background: var(--panel);
+}
+
+.ff-search input::placeholder {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+/* Search icon (magnifying glass) */
+.ff-search-icon {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* === File List === */
+/* Grid layout for file items */
+.ff-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* === File Item === */
+/* Individual file/folder card with hover effects */
+.ff-item {
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  transition: all var(--transition-normal);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Accent bar that appears on hover */
+.ff-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.ff-item:hover {
+  transform: translateX(4px) translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.ff-item:hover::before {
+  opacity: 1;
+}
+
+/* === File Icon === */
+/* Colored badge container for file type icons */
+.ff-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.85rem;
+  margin-right: 1rem;
+  transition: transform var(--transition-fast);
+}
+
+.ff-item:hover .ff-icon {
+  transform: scale(1.1) rotate(5deg);
+}
+
+/* === File Metadata === */
+/* Filename and type information */
+.ff-meta {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Filename link */
+.ff-name {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  display: block;
+  font-size: 1rem;
+  letter-spacing: 0.2px;
+  transition: color var(--transition-fast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ff-name:hover {
+  color: var(--accent);
+}
+
+/* File type/size subtitle */
+.ff-sub {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.2rem;
+  font-weight: 500;
+}
+
+/* === File Type Color Schemes === */
+/* Color-coded icons for different file types - images */
+.ff-ext-img .ff-icon { 
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); 
+  color: #f59e0b; 
+}
+
+html[data-theme="dark"] .ff-ext-img .ff-icon { 
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0.15) 100%); 
+}
+
+/* PDFs - red */
+.ff-ext-pdf .ff-icon { 
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); 
+  color: #ef4444; 
+}
+
+html[data-theme="dark"] .ff-ext-pdf .ff-icon { 
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.15) 100%); 
+}
+
+/* Archives - yellow */
+.ff-ext-zip .ff-icon { 
+  background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%); 
+  color: #eab308; 
+}
+
+html[data-theme="dark"] .ff-ext-zip .ff-icon { 
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.2) 0%, rgba(234, 179, 8, 0.15) 100%); 
+}
+
+/* Markdown - blue */
+.ff-ext-md .ff-icon { 
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); 
+  color: #3b82f6; 
+}
+
+html[data-theme="dark"] .ff-ext-md .ff-icon { 
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.15) 100%); 
+}
+
+/* HTML - green */
+.ff-ext-html .ff-icon { 
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); 
+  color: #16a34a; 
+}
+
+html[data-theme="dark"] .ff-ext-html .ff-icon { 
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.2) 0%, rgba(22, 163, 74, 0.15) 100%); 
+}
+
+/* Text - purple */
+.ff-ext-txt .ff-icon { 
+  background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); 
+  color: #a855f7; 
+}
+
+html[data-theme="dark"] .ff-ext-txt .ff-icon { 
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(168, 85, 247, 0.15) 100%); 
+}
+
+/* Folders - primary accent */
+.ff-ext-folder .ff-icon { 
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); 
+  color: #007aff; 
+}
+
+html[data-theme="dark"] .ff-ext-folder .ff-icon { 
+  background: linear-gradient(135deg, rgba(0, 122, 255, 0.2) 0%, rgba(0, 122, 255, 0.15) 100%); 
+}
+
+/* Default file type - neutral gray */
+.ff-ext-file .ff-icon { 
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); 
+  color: #64748b; 
+}
+
+/* === Responsive Design === */
+/* Mobile layout adjustments for screens <= 768px */
+@media (max-width: 768px) {
+  .ff-root {
+    padding: 1rem;
+  }
+
+  /* Stack header elements vertically on mobile */
+  .ff-header {
+    padding: 0.9rem 1.1rem;
+  }
+
+  .ff-header-main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Breadcrumb goes at top */
+  .ff-breadcrumb {
+    order: -1;
+    margin-bottom: 0.5rem;
+  }
+
+  .ff-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ff-sort-group {
+    flex: 1;
+  }
+
+  /* Smaller items on mobile */
+  .ff-item {
+    padding: 0.9rem;
+  }
+
+  .ff-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .ff-breadcrumb-item {
+    font-size: 0.82rem;
+    padding: 0.4rem 1rem 0.4rem 0.7rem;
+  }
+}
+
+/* === Utility === */
+/* Hide original directory listing (replaces with custom UI) */
+.ff-original-content {
+  display: none !important;
+}

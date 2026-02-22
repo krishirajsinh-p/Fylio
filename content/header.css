@@ -1,0 +1,116 @@
+/* header.css – Header and Breadcrumb Styling
+   Compact header design with arrow-shaped breadcrumbs
+*/
+
+/* === COMPACT HEADER DESIGN === */
+
+.ff-header {
+  position: relative;
+  background: var(--header-gradient);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border-radius: 1rem;
+  padding: 1rem 1.5rem;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  transition: all var(--transition-normal);
+}
+
+html[data-theme="dark"] .ff-header {
+  border-color: rgba(255, 255, 255, 0.05);
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.6),
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Expand header for search bar */
+.ff-header.expanded {
+  padding-bottom: 1.5rem;
+}
+
+/* Decorative gradient line */
+.ff-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, 
+    transparent 0%, 
+    var(--accent) 30%, 
+    var(--accent) 70%, 
+    transparent 100%);
+  opacity: 0.6;
+}
+
+/* Single row layout */
+.ff-header-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* === Arrow-Shaped Breadcrumbs === */
+
+.ff-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+}
+
+/* Arrow-shaped navigation items */
+.ff-breadcrumb-item {
+  position: relative;
+  background: rgba(0, 122, 255, 0.08);
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0.5rem 1.2rem 0.5rem 0.9rem;
+  font-weight: 500;
+  font-size: 0.88rem;
+  font-family: inherit;
+  transition: all var(--transition-fast);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%);
+  margin-left: -10px;
+  z-index: 1;
+}
+
+.ff-breadcrumb-item:first-child {
+  margin-left: 0;
+  padding-left: 1rem;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+}
+
+.ff-breadcrumb-item:last-child {
+  padding-right: 1rem;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 10px 50%);
+  background: var(--accent);
+  color: white;
+}
+
+/* Single breadcrumb doesn't need arrow shape */
+.ff-breadcrumb-item:first-child:last-child {
+  clip-path: none;
+  border-radius: 0.5rem;
+}
+
+.ff-breadcrumb-item:hover {
+  background: var(--accent);
+  color: white;
+  transform: translateY(-1px);
+  z-index: 2;
+}
+
+html[data-theme="dark"] .ff-breadcrumb-item {
+  background: rgba(74, 163, 255, 0.12);
+}

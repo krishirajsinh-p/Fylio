@@ -1,0 +1,261 @@
+/* controls.css – Control Buttons and Dropdowns
+   Search toggle, theme toggle, sort controls
+*/
+
+/* === Controls === */
+
+.ff-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Search button with icon */
+.ff-search-toggle {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  color: var(--text);
+  border-radius: 0.65rem;
+  cursor: pointer;
+  padding: 0.5rem 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-normal);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+html[data-theme="dark"] .ff-search-toggle {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.ff-search-toggle:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 122, 255, 0.3);
+}
+
+/* Highlight active state */
+.ff-search-toggle.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.ff-search-toggle svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+/* Theme toggle switch with slider animation */
+.ff-theme-toggle {
+  position: relative;
+  width: 56px;
+  height: 28px;
+  background: rgba(0, 0, 0, 0.1);
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  padding: 0;
+  overflow: hidden;
+}
+
+html[data-theme="dark"] .ff-theme-toggle {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.ff-theme-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Animated slider knob */
+.ff-theme-toggle-slider {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  background: white;
+  border-radius: 50%;
+  transition: all var(--transition-normal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="dark"] .ff-theme-toggle-slider {
+  left: 30px;
+  background: #1e293b;
+}
+
+/* Sun/moon icons that swap based on theme */
+.ff-theme-toggle-icon {
+  width: 14px;
+  height: 14px;
+  transition: all var(--transition-fast);
+}
+
+.ff-theme-icon-sun {
+  color: #f59e0b;
+}
+
+.ff-theme-icon-moon {
+  color: #4aa3ff;
+}
+
+/* Hide moon in light theme, sun in dark */
+html[data-theme="light"] .ff-theme-icon-moon {
+  display: none;
+}
+
+html[data-theme="dark"] .ff-theme-icon-sun {
+  display: none;
+}
+
+/* Sort controls group: field dropdown + direction button */
+.ff-sort-group {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0.65rem;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+html[data-theme="dark"] .ff-sort-group {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Dropdown for sorting by field (name/type/date) */
+.ff-sort-field {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  padding: 0.5rem 2rem 0.5rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  font-family: inherit;
+  outline: none;
+  background-image: url('data:image/svg+xml;utf8,<svg fill="none" stroke="rgba(100,116,139,0.8)" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 14px;
+  transition: all var(--transition-fast);
+}
+
+html[data-theme="dark"] .ff-sort-field {
+  background-image: url('data:image/svg+xml;utf8,<svg fill="none" stroke="rgba(148,163,184,0.8)" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>');
+}
+
+.ff-sort-field option {
+  background: var(--panel);
+  color: var(--text);
+  padding: 0.5rem;
+}
+
+/* Sort direction toggle button */
+.ff-sort-dir {
+  background: transparent;
+  border: none;
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+  color: var(--text);
+  cursor: pointer;
+  padding: 0.5rem 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+html[data-theme="dark"] .ff-sort-dir {
+  border-left-color: rgba(255, 255, 255, 0.1);
+}
+
+.ff-sort-dir:hover,
+.ff-sort-field:hover {
+  background: rgba(0, 122, 255, 0.1);
+}
+
+.ff-sort-dir svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+/* === Retractable Search Bar === */
+/* Collapsible container that expands when search is active */
+.ff-search-container {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--transition-normal);
+  width: 100%;
+}
+
+.ff-search-container.expanded {
+  grid-template-rows: 1fr;
+  margin-top: 1rem;
+}
+
+.ff-search-wrapper {
+  overflow: hidden;
+}
+
+.ff-search {
+  position: relative;
+  width: 100%;
+}
+
+/* Search input field */
+.ff-search input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0.75rem;
+  padding: 0.65rem 1rem 0.65rem 2.5rem;
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+  transition: all var(--transition-normal);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  font-family: inherit;
+}
+
+html[data-theme="dark"] .ff-search input {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.ff-search input:focus {
+  border-color: var(--accent);
+  background: var(--panel);
+}
+
+.ff-search input::placeholder {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+/* Search icon (magnifying glass) */
+.ff-search-icon {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  opacity: 0.7;
+  pointer-events: none;
+}

@@ -1,0 +1,175 @@
+/* file-list.css – File List and Item Styling
+   Grid layout, item cards, icons, and type-based colors
+*/
+
+/* === File List === */
+/* Grid layout for file items */
+.ff-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* === File Item === */
+/* Individual file/folder card with hover effects */
+.ff-item {
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  transition: all var(--transition-normal);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Accent bar that appears on hover */
+.ff-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.ff-item:hover {
+  transform: translateX(4px) translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.ff-item:hover::before {
+  opacity: 1;
+}
+
+/* === File Icon === */
+/* Colored badge container for file type icons */
+.ff-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.85rem;
+  margin-right: 1rem;
+  transition: transform var(--transition-fast);
+}
+
+.ff-item:hover .ff-icon {
+  transform: scale(1.1) rotate(5deg);
+}
+
+/* === File Metadata === */
+/* Filename and type information */
+.ff-meta {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Filename link */
+.ff-name {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  display: block;
+  font-size: 1rem;
+  letter-spacing: 0.2px;
+  transition: color var(--transition-fast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ff-name:hover {
+  color: var(--accent);
+}
+
+/* File type/size subtitle */
+.ff-sub {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.2rem;
+  font-weight: 500;
+}
+
+/* === File Type Color Schemes === */
+/* Color-coded icons for different file types - images */
+.ff-ext-img .ff-icon { 
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); 
+  color: #f59e0b; 
+}
+
+html[data-theme="dark"] .ff-ext-img .ff-icon { 
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0.15) 100%); 
+}
+
+/* PDFs - red */
+.ff-ext-pdf .ff-icon { 
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); 
+  color: #ef4444; 
+}
+
+html[data-theme="dark"] .ff-ext-pdf .ff-icon { 
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.15) 100%); 
+}
+
+/* Archives - yellow */
+.ff-ext-zip .ff-icon { 
+  background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%); 
+  color: #eab308; 
+}
+
+html[data-theme="dark"] .ff-ext-zip .ff-icon { 
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.2) 0%, rgba(234, 179, 8, 0.15) 100%); 
+}
+
+/* Markdown - blue */
+.ff-ext-md .ff-icon { 
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); 
+  color: #3b82f6; 
+}
+
+html[data-theme="dark"] .ff-ext-md .ff-icon { 
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.15) 100%); 
+}
+
+/* HTML - green */
+.ff-ext-html .ff-icon { 
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); 
+  color: #16a34a; 
+}
+
+html[data-theme="dark"] .ff-ext-html .ff-icon { 
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.2) 0%, rgba(22, 163, 74, 0.15) 100%); 
+}
+
+/* Text - purple */
+.ff-ext-txt .ff-icon { 
+  background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); 
+  color: #a855f7; 
+}
+
+html[data-theme="dark"] .ff-ext-txt .ff-icon { 
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(168, 85, 247, 0.15) 100%); 
+}
+
+/* Folders - primary accent */
+.ff-ext-folder .ff-icon { 
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); 
+  color: #007aff; 
+}
+
+html[data-theme="dark"] .ff-ext-folder .ff-icon { 
+  background: linear-gradient(135deg, rgba(0, 122, 255, 0.2) 0%, rgba(0, 122, 255, 0.15) 100%); 
+}
+
+/* Default file type - neutral gray */
+.ff-ext-file .ff-icon { 
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); 
+  color: #64748b; 
+}

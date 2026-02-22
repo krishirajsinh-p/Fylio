@@ -1,0 +1,51 @@
+/* responsive.css – Responsive Design
+   Mobile and tablet layout adjustments
+*/
+
+/* === Responsive Design === */
+/* Mobile layout adjustments for screens <= 768px */
+@media (max-width: 768px) {
+  .ff-root {
+    padding: 1rem;
+  }
+
+  /* Stack header elements vertically on mobile */
+  .ff-header {
+    padding: 0.9rem 1.1rem;
+  }
+
+  .ff-header-main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Breadcrumb goes at top */
+  .ff-breadcrumb {
+    order: -1;
+    margin-bottom: 0.5rem;
+  }
+
+  .ff-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ff-sort-group {
+    flex: 1;
+  }
+
+  /* Smaller items on mobile */
+  .ff-item {
+    padding: 0.9rem;
+  }
+
+  .ff-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .ff-breadcrumb-item {
+    font-size: 0.82rem;
+    padding: 0.4rem 1rem 0.4rem 0.7rem;
+  }
+}
