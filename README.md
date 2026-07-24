@@ -8,6 +8,8 @@ Replaces plain `file:///` directory listings in Chromium-based browsers with a F
 - Sort by name/type/date
 - Color-coded file types
 
+<img width="1920" height="1032" alt="Screenshot (33)" src="https://github.com/user-attachments/assets/4e357f78-a2e0-4b98-9855-40178850a683" />
+
 ## How to load the extension in Chrome/Brave/Edge (developer/unpacked)
 1. Save the project folder (e.g. `file-finder/`) locally.
 2. Open Chrome (or Brave/Edge) and go to `chrome://extensions/`.
